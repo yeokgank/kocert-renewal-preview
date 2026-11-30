@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>상담문의 · 견적문의 | 코서트</title>
 <meta name="description" content="코서트 견적문의와 불만접수. 영업일 1일 내 담당자가 연락드립니다.">
-<link rel="stylesheet" href="styles.css?v=20261118b">
+<link rel="stylesheet" href="styles.css?v=20261130a">
 </head>
 <body>
 
@@ -72,32 +72,41 @@
             <p class="caption"><a class="link" href="privacy.html">개인정보처리방침</a></p>
           </div>
         </aside>
-        <form class="form-card" id="form-quote" onsubmit="return false" aria-label="견적문의">
+        <form class="form-card" id="form-quote" data-endpoint="/api/contact" data-kind="quote" data-success="접수되었습니다. 영업일 1일 내 담당자가 연락드립니다." aria-label="견적문의" onsubmit="return false">
           <div class="field">
             <span>필요한 서비스 <span class="req">*</span></span>
             <div class="chips">
-              <label class="chip"><input type="radio" name="service" checked><span>시험</span></label>
-              <label class="chip"><input type="radio" name="service"><span>인증</span></label>
-              <label class="chip"><input type="radio" name="service"><span>기타</span></label>
+              <label class="chip"><input type="radio" name="service" value="시험" checked required><span>시험</span></label>
+              <label class="chip"><input type="radio" name="service" value="인증"><span>인증</span></label>
+              <label class="chip"><input type="radio" name="service" value="기타"><span>기타</span></label>
             </div>
           </div>
           <div class="field-row">
-            <div class="field"><label for="f-company">업체명(담당자) <span class="req">*</span></label><input id="f-company" type="text" placeholder="(주)코서트 홍길동"></div>
-            <div class="field"><label for="f-tel">연락처 <span class="req">*</span></label><input id="f-tel" type="tel" placeholder="010-0000-0000"></div>
+            <div class="field"><label for="f-company">업체명(담당자) <span class="req">*</span></label><input id="f-company" name="company" type="text" placeholder="(주)코서트 홍길동" maxlength="100" autocomplete="organization" required></div>
+            <div class="field"><label for="f-tel">연락처 <span class="req">*</span></label><input id="f-tel" name="tel" type="tel" placeholder="010-0000-0000" maxlength="20" pattern="[0-9\-\s\+]{9,20}" autocomplete="tel" required></div>
           </div>
-          <div class="field"><label for="f-email">이메일 <span class="req">*</span></label><input id="f-email" type="email" placeholder="name@company.com"></div>
-          <div class="field"><label for="f-msg">문의내용 <span class="req">*</span></label><textarea id="f-msg" placeholder="예) 과제 종료가 11월이라 계획서의 정량 목표 5개를 공인시험성적서로 증빙해야 합니다. 시험 가능 여부와 견적을 알고 싶습니다."></textarea></div>
-          <div class="field"><span>첨부파일 (선택)</span><div class="upload"><strong>계획서 · 사양서 · 기능 목록을 끌어다 놓거나 클릭해 선택</strong>PDF, DOCX, XLSX · 20MB 이하 · 여러 파일 가능</div></div>
-          <label class="consent"><input type="checkbox"><span>개인정보 수집·이용에 동의합니다. 수집 항목은 업체명(담당자), 연락처, 이메일이며 문의 회신 목적으로만 사용하고 상담 종료 후 1년간 보관합니다. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침 전문</a></span></label>
+          <div class="field"><label for="f-email">이메일 <span class="req">*</span></label><input id="f-email" name="email" type="email" placeholder="name@company.com" maxlength="254" autocomplete="email" required></div>
+          <div class="field"><label for="f-msg">문의내용 <span class="req">*</span></label><textarea id="f-msg" name="message" maxlength="5000" required placeholder="예) 과제 종료가 11월이라 계획서의 정량 목표 5개를 공인시험성적서로 증빙해야 합니다. 시험 가능 여부와 견적을 알고 싶습니다."></textarea></div>
+          <div class="field">
+            <label for="f-files">첨부파일 (선택)</label>
+            <label class="upload" for="f-files"><input id="f-files" name="attachments" type="file" multiple accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx"><strong>계획서 · 사양서 · 기능 목록을 끌어다 놓거나 클릭해 선택</strong>PDF · HWP · Word · Excel · PowerPoint · 최대 5개 · 합계 4MB 이하</label>
+            <ul class="upload__list" hidden></ul>
+            <p class="upload__msg" role="alert" hidden></p>
+          </div>
+          <label class="consent"><input type="checkbox" required><span>개인정보 수집·이용에 동의합니다. 수집 항목은 업체명(담당자), 연락처, 이메일이며 문의 회신 목적으로만 사용하고 상담 종료 후 1년간 보관합니다. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침 전문</a></span></label>
+          <div class="hp" aria-hidden="true"><label>비워 두세요<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form-status" role="status" aria-live="polite" hidden></p>
           <button class="btn btn--ink" type="submit">견적문의</button>
         </form>
-        <form class="form-card" id="form-complaint" onsubmit="return false" aria-label="불만접수" hidden>
+        <form class="form-card" id="form-complaint" data-endpoint="/api/contact" data-kind="complaint" data-success="접수되었습니다. 대표가 직접 확인해 회신드립니다." aria-label="불만접수" onsubmit="return false" hidden>
           <div class="field-row">
-            <div class="field"><label for="c-company">업체명(담당자) <span class="req">*</span></label><input id="c-company" type="text" placeholder="(주)코서트 홍길동"></div>
-            <div class="field"><label for="c-tel">연락처 <span class="req">*</span></label><input id="c-tel" type="tel" placeholder="010-0000-0000"></div>
+            <div class="field"><label for="c-company">업체명(담당자) <span class="req">*</span></label><input id="c-company" name="company" type="text" placeholder="(주)코서트 홍길동" maxlength="100" autocomplete="organization" required></div>
+            <div class="field"><label for="c-tel">연락처 <span class="req">*</span></label><input id="c-tel" name="tel" type="tel" placeholder="010-0000-0000" maxlength="20" pattern="[0-9\-\s\+]{9,20}" autocomplete="tel" required></div>
           </div>
-          <div class="field"><label for="c-msg">불만 내용 <span class="req">*</span></label><textarea id="c-msg" placeholder="불편했던 상황과 일시, 담당자를 알려주시면 대표가 직접 확인해 회신합니다."></textarea></div>
-          <label class="consent"><input type="checkbox"><span>개인정보 수집·이용에 동의합니다. 수집 항목은 업체명(담당자), 연락처이며 불만 처리 목적으로만 사용하고 처리 종료 후 1년간 보관합니다. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침 전문</a></span></label>
+          <div class="field"><label for="c-msg">불만 내용 <span class="req">*</span></label><textarea id="c-msg" name="message" maxlength="5000" required placeholder="불편했던 상황과 일시, 담당자를 알려주시면 대표가 직접 확인해 회신합니다."></textarea></div>
+          <label class="consent"><input type="checkbox" required><span>개인정보 수집·이용에 동의합니다. 수집 항목은 업체명(담당자), 연락처이며 불만 처리 목적으로만 사용하고 처리 종료 후 1년간 보관합니다. <a href="privacy.html" style="text-decoration:underline">개인정보처리방침 전문</a></span></label>
+          <div class="hp" aria-hidden="true"><label>비워 두세요<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form-status" role="status" aria-live="polite" hidden></p>
           <button class="btn btn--ink" type="submit">불만접수</button>
         </form>
       </div>
@@ -128,6 +137,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261118b" defer></script>
+<script src="app.js?v=20261130a" defer></script>
 </body>
 </html>

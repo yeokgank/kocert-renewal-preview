@@ -61,6 +61,79 @@
     if (new URLSearchParams(location.search).get('type') === 'complaint') apply('불만접수');
   }
 
+  /* ---------- contact forms: 견적문의 / 불만접수 → /api/contact (CloudFront → Lambda → SES → contact@kocert.net) ---------- */
+  const LIVE_HOSTS = ['kocert.net', 'www.kocert.net'];
+  const SEND_TIMEOUT_MS = 60000; // 첨부 4MB 업로드 여유
+  const FAIL_MSG = '전송하지 못했습니다. 잠시 후 다시 시도하시거나 02-6012-0821 · contact@kocert.net 으로 연락 주십시오.';
+  const PREVIEW_MSG = '시안 화면에서는 전송되지 않습니다. 운영 사이트(kocert.net)에서 접수됩니다.';
+  // 첨부 제한은 서버(Lambda lib.mjs ATTACH·FILE_TYPES)와 같게 유지한다. 서버가 파일 형식까지 다시 확인한다.
+  const ATTACH_EXT = ['pdf', 'hwp', 'hwpx', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+  const ATTACH_MAX_FILES = 5, ATTACH_MAX_BYTES = 4 * 1024 * 1024;
+  const fmtSize = b => b < 1048576 ? Math.ceil(b / 1024) + 'KB' : (b / 1048576).toFixed(1) + 'MB';
+  const extOf = name => { const i = name.lastIndexOf('.'); return i >= 0 ? name.slice(i + 1).toLowerCase() : ''; };
+  const fileProblem = files => {
+    if (files.length > ATTACH_MAX_FILES) return `첨부파일은 최대 ${ATTACH_MAX_FILES}개까지 보낼 수 있습니다.`;
+    const bad = files.find(f => !ATTACH_EXT.includes(extOf(f.name)));
+    if (bad) return `${bad.name}: PDF · HWP · Word · Excel · PowerPoint 파일만 보낼 수 있습니다.`;
+    if (files.some(f => f.size === 0)) return '빈 파일은 보낼 수 없습니다.';
+    const total = files.reduce((sum, f) => sum + f.size, 0);
+    if (total > ATTACH_MAX_BYTES) return "첨부파일 합계가 4MB를 넘습니다. 파일을 줄여 주시거나 접수 후 회신 메일로 보내 주세요.";
+    return '';
+  };
+  const toBase64 = file => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).slice(String(r.result).indexOf(',') + 1));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+  const setupUpload = form => {
+    const input = $('input[type="file"]', form);
+    if (!input) return;
+    const zone = input.closest('.upload'), list = $('.upload__list', form), msg = $('.upload__msg', form);
+    const render = () => {
+      const files = Array.from(input.files), problem = fileProblem(files);
+      input.setCustomValidity(problem);
+      msg.textContent = problem; msg.hidden = !problem;
+      list.replaceChildren(...files.map(f => Object.assign(document.createElement('li'), { textContent: `${f.name} · ${fmtSize(f.size)}` })));
+      list.hidden = files.length === 0;
+    };
+    input.addEventListener('change', render);
+    form.addEventListener('reset', () => setTimeout(render));
+    ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add('is-drag'); }));
+    ['dragleave', 'drop'].forEach(t => zone.addEventListener(t, () => zone.classList.remove('is-drag')));
+    zone.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; render(); } });
+  };
+  $$('form[data-endpoint]').forEach(form => {
+    const status = $('.form-status', form), btn = $('button[type="submit"]', form);
+    if (!status || !btn) return;
+    setupUpload(form);
+    const label = btn.textContent;
+    const say = (msg, tone) => { status.textContent = msg; status.dataset.tone = tone; status.hidden = false; };
+    const busy = on => { btn.disabled = on; btn.textContent = on ? '보내는 중…' : label; };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      if (!LIVE_HOSTS.includes(location.hostname)) { say(PREVIEW_MSG, 'info'); return; }
+      const entries = Array.from(new FormData(form));
+      const fields = Object.fromEntries(entries.filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.trim()]));
+      const files = entries.filter(([, v]) => v instanceof File && v.size > 0).map(([, v]) => v);
+      const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), SEND_TIMEOUT_MS);
+      busy(true); status.hidden = true;
+      try {
+        const attachments = await Promise.all(files.map(async f => ({ name: f.name, data: await toBase64(f) })));
+        const payload = { ...fields, kind: form.dataset.kind, consent: true, attachments }; // submit 은 required 체크박스 통과 후에만 발생
+        const res = await fetch(form.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        form.reset();
+        say(form.dataset.success || '접수되었습니다.', 'ok');
+      } catch (err) {
+        say(FAIL_MSG, 'error');
+      } finally {
+        clearTimeout(timer); busy(false);
+      }
+    });
+  });
+
   /* ---------- scroll reveal ---------- */
   const revealTargets = $$('.section-head, .stat, .service, .case, .guide, .step, .use, .related, .policy, .bento > .card, .quick, .visual, .stats__table, .compare, .doclist, .faq--wide, .consultant > *, .cert, .map > *, .form-card, .form-aside > *, .cta__form, .band__inner > *');
   if (!reduced && 'IntersectionObserver' in window) {
