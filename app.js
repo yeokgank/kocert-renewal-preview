@@ -121,6 +121,14 @@
       window.wcs.trans({ type: 'lead' });
     } catch (err) { /* 분석 스크립트 실패는 무시 */ }
   };
+  /* 카카오상담 클릭: GA4 kakao_consult_click(헤더·모바일 메뉴 구분). 드로어는 동적 생성이라 문서 위임으로 잡는다 */
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href*="pf.kakao.com"]');
+    if (!link) return;
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', 'kakao_consult_click', { send_to: GA4_MEASUREMENT_ID, link_location: link.closest('.drawer') ? 'mobile_menu' : 'header' });
+    } catch (err) { /* 분석 스크립트 실패는 무시 */ }
+  });
   $$('form[data-endpoint]').forEach(form => {
     const status = $('.form-status', form), btn = $('button[type="submit"]', form);
     if (!status || !btn) return;
