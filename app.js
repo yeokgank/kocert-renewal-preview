@@ -103,6 +103,20 @@
     ['dragleave', 'drop'].forEach(t => zone.addEventListener(t, () => zone.classList.remove('is-drag')));
     zone.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; render(); } });
   };
+  /* 상담 신청 완료 전환: 네이버 프리미엄로그분석(lead) + Google Ads(리드 양식 제출).
+     wcslog.js·gtag.js 는 공통 head 에서 불러온다. 분석 오류가 접수 완료 안내를 막지 않게 한다 */
+  const GADS_LEAD_SEND_TO = 'AW-18396218070/jwW2CLbjmekcENaFgMRE';
+  const trackLead = () => {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', 'conversion', { send_to: GADS_LEAD_SEND_TO });
+    } catch (err) { /* 분석 스크립트 실패는 무시 */ }
+    try {
+      if (!window.wcs) return;
+      window.wcs_add = window.wcs_add || {};
+      window.wcs_add.wa = 's_4d783aecdc7d';
+      window.wcs.trans({ type: 'lead' });
+    } catch (err) { /* 분석 스크립트 실패는 무시 */ }
+  };
   $$('form[data-endpoint]').forEach(form => {
     const status = $('.form-status', form), btn = $('button[type="submit"]', form);
     if (!status || !btn) return;
@@ -126,6 +140,7 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         form.reset();
         say(form.dataset.success || '접수되었습니다.', 'ok');
+        if (form.dataset.kind === 'quote') trackLead();
       } catch (err) {
         say(FAIL_MSG, 'error');
       } finally {
