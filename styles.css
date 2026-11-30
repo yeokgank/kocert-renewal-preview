@@ -121,7 +121,10 @@ button { font: inherit; cursor: pointer; }
 .nav a { font-size: var(--text-body); font-weight: 500; color: var(--color-text); padding: 0.5rem 0; border-bottom: 2px solid transparent; transition: color var(--duration), border-color var(--duration); }
 .nav a:hover { color: var(--color-brand); border-color: var(--color-brand); }
 .header__util { margin-inline-start: auto; display: flex; align-items: center; gap: 1.25rem; }
-.header__tel { font-weight: 500; color: var(--color-text); }
+/* 카카오톡 채널 상담 버튼: 카카오 공식 컬러(#FEE500 바탕, 85% 검정 글자·심볼) */
+.btn--kakao { background: #FEE500; color: rgba(0, 0, 0, 0.85); }
+.btn--kakao:hover { background: #F5DC00; }
+.btn--kakao .kakao-icon { flex: none; color: #000; }
 .header__menu { display: none; width: 44px; height: 44px; border: 0; background: transparent; border-radius: var(--radius-sm); }
 .header__menu span { display: block; width: 20px; height: 2px; background: var(--color-title); margin: 4px auto; }
 
@@ -288,7 +291,7 @@ button { font: inherit; cursor: pointer; }
   .quick__grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 900px) {
-  .nav, .header__tel { display: none; }
+  .nav, .header__kakao { display: none; }
   .header__menu { display: block; }
   .section-head, .hero__row, .band__inner, .process__inner { grid-template-columns: 1fr; }
   .band__aside { justify-self: start; }

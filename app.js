@@ -20,7 +20,7 @@
     drawer.className = 'drawer'; drawer.hidden = true;
     const flat = $$(':scope > a, :scope > .nav__item', nav).map(el => el.matches('a') ? el.outerHTML : `${$(':scope > a', el).outerHTML}<div class="drawer__sub">${$('.nav__sub', el).innerHTML}</div>`).join('');
     drawer.innerHTML = `<nav class="drawer__nav" aria-label="모바일 메뉴">${flat}</nav>
-      <div class="drawer__foot"><a class="btn btn--ink" href="contact.html">견적문의</a><a class="drawer__tel" href="tel:0260120821">02-6012-0821</a></div>`;
+      <div class="drawer__foot"><a class="btn btn--ink" href="contact.html">견적문의</a><a class="btn btn--kakao" href="https://pf.kakao.com/_ZpkSX/chat" target="_blank" rel="noopener" aria-label="카카오톡 상담 (새 창)"><svg class="kakao-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3C6.48 3 2 6.54 2 10.9c0 2.8 1.86 5.27 4.66 6.67l-.95 3.48c-.08.3.26.54.52.37l4.15-2.75c.53.06 1.07.1 1.62.1 5.52 0 10-3.54 10-7.88S17.52 3 12 3z"/></svg>카카오상담</a></div>`;
     header.after(drawer);
     const set = open => { drawer.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기'); menuBtn.classList.toggle('is-open', open); document.body.classList.toggle('is-locked', open); };
     menuBtn.setAttribute('aria-expanded', 'false');
